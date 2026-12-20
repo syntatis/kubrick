@@ -1,32 +1,39 @@
 import { closeSmall, Icon } from '@wordpress/icons';
-import { useRef } from 'react';
-import { AriaButtonProps, useButton, useFocusRing } from 'react-aria';
+import { forwardRef } from 'react';
+import { Button, ButtonProps } from 'react-aria-components';
 import { useProps } from '../useProps';
 import classes from './CloseButton.module.scss';
 
-export const CloseButton = (
-	props: Omit<AriaButtonProps, 'elementType' | 'target'>
-) => {
-	const { componentProps, rootProps } = useProps('Dialog', props);
-	const ref = useRef<HTMLButtonElement>(null);
-	const { buttonProps } = useButton(componentProps, ref);
-	const { focusProps, isFocusVisible } = useFocusRing(componentProps);
+export const CloseButton = forwardRef<
+	HTMLButtonElement,
+	Omit<ButtonProps, 'children' | 'className'>
+>((props, forwardedRef) => {
+	const { clsx, componentProps, rootProps } = useProps('Dialog', props);
+	const rootAttrs = rootProps({
+		classNames: [classes.root],
+		prefixedNames: 'close-button',
+	});
 
 	return (
-		<button
-			{...rootProps({
-				classNames: [
-					classes.root,
-					{
-						[classes.focusRing]: isFocusVisible,
-					},
-				],
-				prefixedNames: 'close-button',
-			})}
-			{...buttonProps}
-			{...focusProps}
+		<Button
+			{...componentProps}
+			className={({ isFocusVisible }) =>
+				clsx({
+					classNames: [
+						rootAttrs.className,
+						{
+							[classes.focusRing]: isFocusVisible,
+						},
+					],
+				}) ?? ''
+			}
+			data-testid={rootAttrs['data-testid']}
+			ref={forwardedRef}
+			style={rootAttrs.style}
 		>
 			<Icon icon={closeSmall} />
-		</button>
+		</Button>
 	);
-};
+});
+
+CloseButton.displayName = 'CloseButton';

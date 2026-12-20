@@ -1,46 +1,33 @@
-import { ReactNode, useRef } from 'react';
-import { AriaModalOverlayProps, Overlay, useModalOverlay } from 'react-aria';
+import { ReactNode } from 'react';
+import { Modal as AriaModal, ModalOverlay } from 'react-aria-components';
 import { useProps } from '../useProps';
 import classes from './Dialog.module.scss';
-import { useDialogContext } from './DialogProvider';
 
-interface ModalProps extends AriaModalOverlayProps {
+interface ModalProps {
 	children?: ReactNode;
+	portalContainer?: Element;
 }
 
 export const Modal = (props: ModalProps) => {
-	const { children, isDismissable = true } = props;
-	const ref = useRef(null);
-	const { portalContainer, state } = useDialogContext();
-	const { clsx, componentProps, rootProps } = useProps('Dialog', props);
-	const { modalProps, underlayProps } = useModalOverlay(
-		{
-			...componentProps,
-			isDismissable,
-		},
-		state,
-		ref
-	);
+	const { children, portalContainer } = props;
+	const { clsx } = useProps('Dialog');
 
 	return (
-		<Overlay portalContainer={portalContainer}>
-			<div
-				{...underlayProps}
+		<ModalOverlay
+			className={clsx({
+				classNames: [classes.underlay, 'wp-core-ui'],
+			})}
+			isDismissable
+			UNSTABLE_portalContainer={portalContainer}
+		>
+			<AriaModal
 				className={clsx({
-					classNames: [classes.underlay, 'wp-core-ui'],
+					classNames: classes.modal,
+					prefixedNames: 'modal',
 				})}
 			>
-				<div
-					{...rootProps({
-						classNames: classes.modal,
-						prefixedNames: 'modal',
-					})}
-					{...modalProps}
-					ref={ref}
-				>
-					{children}
-				</div>
-			</div>
-		</Overlay>
+				{children}
+			</AriaModal>
+		</ModalOverlay>
 	);
 };

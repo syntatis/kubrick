@@ -1,33 +1,27 @@
-import { cloneElement, ReactElement, useLayoutEffect, useState } from 'react';
-import { useOverlayTrigger } from 'react-aria';
-import { OverlayTriggerProps } from 'react-stately';
+import { ReactElement, useContext, useLayoutEffect, useState } from 'react';
+import {
+	DialogTrigger as AriaDialogTrigger,
+	DialogTriggerProps as AriaDialogTriggerProps,
+	OverlayTriggerStateContext,
+} from 'react-aria-components';
 import { Dialog, DialogProps } from './Dialog';
-import { DialogProvider, useDialogContext } from './DialogProvider';
 import { Modal } from './Modal';
 
-interface DialogTriggerProps extends OverlayTriggerProps {
+interface DialogTriggerProps extends Omit<AriaDialogTriggerProps, 'children'> {
 	children: ReactElement;
 	portalSelector?: string;
 	render: (close: () => void) => ReactElement<DialogProps, typeof Dialog>;
 }
 
-const Trigger = (props: DialogTriggerProps) => {
-	const { children, render } = props;
-	const { state } = useDialogContext();
-	const { overlayProps, triggerProps } = useOverlayTrigger(
-		{ type: 'dialog' },
-		state
-	);
-	// eslint-disable-next-line @eslint-react/no-clone-element -- inject overlay props into rendered dialog element
-	const modalElement = cloneElement(render(state.close), overlayProps);
+interface TriggerDialogProps {
+	render: DialogTriggerProps['render'];
+}
 
-	return (
-		<>
-			{/* eslint-disable-next-line @eslint-react/no-clone-element -- inject trigger props */}
-			{cloneElement(children, triggerProps)}
-			{state.isOpen && <Modal>{modalElement}</Modal>}
-		</>
-	);
+const TriggerDialog = ({ render }: TriggerDialogProps) => {
+	const state = useContext(OverlayTriggerStateContext);
+	const close = () => state?.close();
+
+	return render(close);
 };
 
 export const DialogTrigger = (props: DialogTriggerProps) => {
@@ -48,8 +42,11 @@ export const DialogTrigger = (props: DialogTriggerProps) => {
 	}, [portalSelector]);
 
 	return (
-		<DialogProvider {...rest} portalContainer={portalContainer}>
-			<Trigger render={render}>{children}</Trigger>
-		</DialogProvider>
+		<AriaDialogTrigger {...rest}>
+			{children}
+			<Modal portalContainer={portalContainer}>
+				<TriggerDialog render={render} />
+			</Modal>
+		</AriaDialogTrigger>
 	);
 };

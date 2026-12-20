@@ -1,6 +1,4 @@
-import { PartialNode } from '@react-stately/collections';
-import { ReactNode } from 'react';
-import { Key } from 'react-aria';
+import { Key, ReactNode } from 'react';
 import { GlobalProps } from '../types';
 
 export interface TabProps extends GlobalProps {
@@ -13,16 +11,4 @@ export interface TabProps extends GlobalProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const Tab = (props: TabProps) => {
 	return null;
-};
-
-Tab.getCollectionNode = function* getCollectionNode<T>(
-	props: TabProps
-): Generator<PartialNode<T>> {
-	const { title } = props;
-
-	yield {
-		props: props,
-		rendered: title,
-		type: 'item',
-	};
 };

@@ -1,15 +1,10 @@
-import { FocusableProvider } from '@react-aria/focus';
-import { mergeProps, useObjectRef } from '@react-aria/utils';
-import { FocusableElement } from '@react-types/shared';
-import { forwardRef, ReactNode, useRef } from 'react';
+import { forwardRef, ReactNode } from 'react';
 import {
-	AriaTooltipProps,
-	Overlay,
-	useOverlayPosition,
-	useTooltip,
-	useTooltipTrigger,
-} from 'react-aria';
-import { TooltipTriggerProps, useTooltipTriggerState } from 'react-stately';
+	Tooltip as AriaTooltip,
+	TooltipProps as AriaTooltipProps,
+	TooltipTrigger,
+	TooltipTriggerComponentProps,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import styles from './Tooltip.module.scss';
@@ -19,7 +14,10 @@ export const DEFAULT_CLOSE_DELAY = 100;
 export const DEFAULT_OFFSET = 5;
 
 interface TooltipProps
-	extends AriaTooltipProps, GlobalProps, TooltipTriggerProps {
+	extends
+		GlobalProps,
+		Omit<AriaTooltipProps, 'children' | 'className' | 'id' | 'style'>,
+		Omit<TooltipTriggerComponentProps, 'children'> {
 	children: ReactNode;
 	content: ReactNode;
 	/**
@@ -38,62 +36,50 @@ interface TooltipProps
  */
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
 	(props, forwardedRef) => {
+		const { componentProps, rootProps } = useProps('Tooltip', props);
 		const {
 			children,
 			closeDelay,
 			content,
+			defaultOpen,
 			delay,
+			isDisabled,
+			isOpen,
 			offset = DEFAULT_OFFSET,
+			onOpenChange,
 			placement = 'top',
-			role,
-		} = props;
-		const tooltipRef = useObjectRef(forwardedRef);
-		const triggerRef = useRef<FocusableElement>(null);
-		const { componentProps, rootProps } = useProps('Tooltip', props);
-		const state = useTooltipTriggerState({
-			...componentProps,
-			closeDelay:
-				typeof closeDelay !== 'number' ? DEFAULT_CLOSE_DELAY : closeDelay,
-			delay: typeof delay !== 'number' ? DEFAULT_DELAY : delay,
+			shouldCloseOnPress,
+			trigger,
+			...tooltipProps
+		} = componentProps;
+		const rootAttrs = rootProps({
+			classNames: styles.root,
 		});
-		const { overlayProps } = useOverlayPosition({
-			isOpen: state.isOpen,
-			offset,
-			overlayRef: tooltipRef,
-			placement,
-			targetRef: triggerRef,
-		});
-		const { tooltipProps: triggerTooltipProps, triggerProps } =
-			useTooltipTrigger(componentProps, state, triggerRef);
-		const { tooltipProps } = useTooltip(
-			{
-				...mergeProps(componentProps, overlayProps),
-				...triggerTooltipProps,
-			},
-			state
-		);
 
 		return (
-			<>
-				<FocusableProvider {...triggerProps} ref={triggerRef}>
-					{children}
-				</FocusableProvider>
-				{state.isOpen && (
-					<Overlay>
-						<div
-							{...rootProps({
-								classNames: styles.root,
-							})}
-							{...tooltipProps}
-							ref={tooltipRef}
-							role={role}
-							style={overlayProps.style}
-						>
-							{content}
-						</div>
-					</Overlay>
-				)}
-			</>
+			<TooltipTrigger
+				closeDelay={
+					typeof closeDelay === 'number' ? closeDelay : DEFAULT_CLOSE_DELAY
+				}
+				defaultOpen={defaultOpen}
+				delay={typeof delay === 'number' ? delay : DEFAULT_DELAY}
+				isDisabled={isDisabled}
+				isOpen={isOpen}
+				onOpenChange={onOpenChange}
+				shouldCloseOnPress={shouldCloseOnPress}
+				trigger={trigger}
+			>
+				{children}
+				<AriaTooltip
+					{...tooltipProps}
+					{...rootAttrs}
+					offset={offset}
+					placement={placement}
+					ref={forwardedRef}
+				>
+					{content}
+				</AriaTooltip>
+			</TooltipTrigger>
 		);
 	}
 );

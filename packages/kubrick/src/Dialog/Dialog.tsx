@@ -1,21 +1,17 @@
 import { CSSProperties, forwardRef, ReactNode } from 'react';
 import {
-	AriaDialogProps,
-	AriaModalOverlayProps,
-	FocusScope,
-	useDialog,
-	useObjectRef,
-} from 'react-aria';
+	Dialog as AriaDialog,
+	DialogProps as AriaDialogProps,
+	Heading,
+} from 'react-aria-components';
 import { Styleable, Testable } from '../types';
 import { useProps } from '../useProps';
 import { CloseButton } from './CloseButton';
 import classes from './Dialog.module.scss';
-import { useDialogContext } from './DialogProvider';
 
 export interface DialogProps
 	extends
-		AriaModalOverlayProps,
-		Omit<AriaDialogProps, 'role'>,
+		Omit<AriaDialogProps, 'children' | 'className' | 'style'>,
 		Styleable,
 		Testable {
 	children?: ReactNode;
@@ -63,74 +59,67 @@ export interface DialogProps
  * images. But, technically, you can use it to display any content that
  * should appear above of the main page content.
  */
-export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
+export const Dialog = forwardRef<HTMLElement, DialogProps>(
 	(props, forwardedRef) => {
-		const { children, footer, title } = props;
-		const ref = useObjectRef(forwardedRef);
 		const { clsx, componentProps, rootProps } = useProps('Dialog', props);
-		const { dialogProps, titleProps } = useDialog(
-			{
-				...componentProps,
-				role: 'dialog',
-			},
-			ref
-		);
-		const { state } = useDialogContext();
+		const { children, footer, maxHeight, maxWidth, title, ...dialogProps } =
+			componentProps;
+		const rootAttrs = rootProps({
+			classNames: [classes.root],
+			styles: {
+				'--kubrick-dialog-max-height':
+					typeof maxHeight === 'number' ?
+						`${maxHeight}px`
+					:	maxHeight || undefined,
+				'--kubrick-dialog-max-width':
+					typeof maxWidth === 'number' ?
+						`${maxWidth}px`
+					:	maxWidth || undefined,
+			} as CSSProperties,
+		});
 
 		return (
-			<FocusScope autoFocus contain restoreFocus>
-				<div
-					{...rootProps({
-						classNames: [classes.root],
-						styles: {
-							'--kubrick-dialog-max-height':
-								typeof props.maxHeight === 'number' ?
-									`${props.maxHeight}px`
-								:	props.maxHeight || undefined,
-							'--kubrick-dialog-max-width':
-								typeof props.maxWidth === 'number' ?
-									`${props.maxWidth}px`
-								:	props.maxWidth || undefined,
-						} as CSSProperties,
-					})}
-					{...dialogProps}
-				>
-					<header
-						className={clsx({
-							classNames: [classes.header],
-							prefixedNames: 'header',
-						})}
-					>
-						{title && (
-							<h1
-								{...titleProps}
-								className={clsx({
-									classNames: [classes.title, 'title'],
-								})}
-							>
-								{title}
-							</h1>
-						)}
-						<CloseButton onPress={state.close} />
-					</header>
-					<div
-						className={clsx({
-							prefixedNames: 'content',
-						})}
-					>
-						{children}
-					</div>
-					{footer && (
-						<footer
+			<AriaDialog {...dialogProps} {...rootAttrs} ref={forwardedRef}>
+				{({ close }) => (
+					<>
+						<header
 							className={clsx({
-								classNames: ['footer'],
+								classNames: [classes.header],
+								prefixedNames: 'header',
 							})}
 						>
-							{footer}
-						</footer>
-					)}
-				</div>
-			</FocusScope>
+							{title && (
+								<Heading
+									className={clsx({
+										classNames: [classes.title, 'title'],
+									})}
+									level={1}
+									slot="title"
+								>
+									{title}
+								</Heading>
+							)}
+							<CloseButton onPress={close} />
+						</header>
+						<div
+							className={clsx({
+								prefixedNames: 'content',
+							})}
+						>
+							{children}
+						</div>
+						{footer && (
+							<footer
+								className={clsx({
+									classNames: ['footer'],
+								})}
+							>
+								{footer}
+							</footer>
+						)}
+					</>
+				)}
+			</AriaDialog>
 		);
 	}
 );
