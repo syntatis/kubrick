@@ -32,6 +32,8 @@ updates:
           - "minor"
           - "patch"
     ignore:
+      - dependency-name: "sass"
+        versions: [">=2"]
       - dependency-name: "react"
         versions: ["19.x"]
       - dependency-name: "react-dom"
