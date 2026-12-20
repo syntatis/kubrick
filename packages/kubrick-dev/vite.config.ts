@@ -6,15 +6,15 @@ import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import vitePluginExternal from 'vite-plugin-external';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
 	build: {
 		lib: {
-			entry: resolve(__dirname, 'src/index.ts'),
+			entry: resolve(import.meta.dirname, 'src/index.ts'),
 			formats: ['es'],
 		},
-		outDir: resolve(__dirname, './dist'),
+		outDir: resolve(import.meta.dirname, './dist'),
 		rollupOptions: {
 			input: Object.fromEntries(
 				glob
@@ -42,8 +42,10 @@ export default defineConfig({
 			},
 		},
 	},
-	esbuild: {
-		jsxDev: false,
+	oxc: {
+		jsx: {
+			development: false,
+		},
 	},
 	plugins: [
 		libInjectCss(),
