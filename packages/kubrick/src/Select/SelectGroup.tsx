@@ -1,13 +1,18 @@
-import { OptgroupHTMLAttributes } from 'react';
+import { forwardRef, OptgroupHTMLAttributes } from 'react';
+import { useObjectRef } from 'react-aria';
 
-export interface SelectGroupProps extends Omit<
-	OptgroupHTMLAttributes<HTMLOptGroupElement>,
-	'children'
-> {
-	children?: React.ReactNode;
-}
+export const SelectGroup = forwardRef<
+	HTMLOptGroupElement,
+	OptgroupHTMLAttributes<HTMLOptGroupElement>
+>((props, forwardedRef) => {
+	const ref = useObjectRef(forwardedRef);
+	const { children } = props;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const SelectGroup = (props: SelectGroupProps) => {
-	return null;
-};
+	return (
+		<optgroup ref={ref} {...props}>
+			{children}
+		</optgroup>
+	);
+});
+
+SelectGroup.displayName = 'SelectGroup';

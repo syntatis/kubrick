@@ -7,7 +7,6 @@ const meta: Meta<typeof Select> = {
 	args: {
 		label: 'Site Language',
 		name: 'site_language',
-		placeholder: '— Select —',
 	},
 	argTypes: {
 		description: {
@@ -17,9 +16,6 @@ const meta: Meta<typeof Select> = {
 			control: 'text',
 		},
 		name: {
-			control: 'text',
-		},
-		placeholder: {
 			control: 'text',
 		},
 	},
@@ -36,7 +32,7 @@ const meta: Meta<typeof Select> = {
 				'name',
 				'onSelectionChange',
 				'onFocusChange',
-				'placeholder',
+				'name',
 			],
 		},
 	},
@@ -50,6 +46,7 @@ export const Default: Story = {
 	render(props) {
 		return (
 			<Select {...props}>
+				<Option value="">— Select —</Option>
 				<SelectGroup label="Installed">
 					<Option value="en_US">English (United State)</Option>
 					<Option>Bahasa Indonesia</Option>
@@ -86,7 +83,7 @@ export const Required: Story = {
  */
 export const Selected: Story = {
 	args: {
-		selectedItem: 'en_US',
+		selectedItem: 'id_ID',
 	},
 	render: Default.render,
 };
@@ -99,7 +96,7 @@ export const Selected: Story = {
  */
 export const Validated: Story = {
 	args: {
-		selectedItem: 'en_US',
+		selectedItem: 'Indonesian',
 		validate(value) {
 			if (
 				![
