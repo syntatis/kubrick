@@ -1,13 +1,21 @@
-import { mergeProps, useObjectRef } from '@react-aria/utils';
 import { Icon } from '@wordpress/icons';
 import { forwardRef, ReactElement } from 'react';
+import {
+	Link as AriaLink,
+	LinkProps as AriaLinkProps,
+} from 'react-aria-components';
+import { GlobalProps } from '../types';
+import { useProps } from '../useProps';
+import classes from './IconLinkButton.module.scss';
 
 export interface IconLinkButtonProps
 	extends
 		GlobalProps,
-		Omit<HoverProps, 'isDisabled'>,
 		Omit<
-			AriaLinkOptions,
+			AriaLinkProps,
+			| 'children'
+			| 'className'
+			| 'id'
 			| 'isDisabled'
 			| 'onKeyDown'
 			| 'onKeyUp'
@@ -16,6 +24,7 @@ export interface IconLinkButtonProps
 			| 'onPressEnd'
 			| 'onPressStart'
 			| 'onPressUp'
+			| 'style'
 		> {
 	children: ReactElement<IconProps, typeof Icon>;
 	/**
@@ -39,10 +48,6 @@ export interface IconLinkButtonProps
 	 */
 	variant?: 'primary' | 'secondary';
 }
-import { AriaLinkOptions, HoverProps, useHover, useLink } from 'react-aria';
-import { GlobalProps } from '../types';
-import { useProps } from '../useProps';
-import classes from './IconLinkButton.module.scss';
 
 type IconProps = React.ComponentProps<typeof Icon>;
 
@@ -61,27 +66,27 @@ export const IconLinkButton = forwardRef<
 	HTMLAnchorElement,
 	IconLinkButtonProps
 >((props, forwardedRef) => {
-	const { children, size, variant = 'primary' } = props;
-	const ref = useObjectRef(forwardedRef);
+	const { label, size, variant = 'primary' } = props;
 	const { componentProps, rootProps } = useProps('IconLinkButton', props);
-	const { linkProps } = useLink(componentProps, ref);
-	const { hoverProps } = useHover(componentProps);
+	const { children, ...linkProps } = componentProps;
+	const { id: _rootId, ...rootAttrs } = rootProps({
+		classNames: [
+			'button',
+			`${size ? `button-${size}` : ''}`,
+			`button-${variant}`,
+			classes.root,
+		],
+	});
 
 	return (
-		<a
-			{...rootProps({
-				classNames: [
-					'button',
-					`${size ? `button-${size}` : ''}`,
-					`button-${variant}`,
-					classes.root,
-				],
-			})}
-			{...mergeProps(linkProps, hoverProps)}
-			ref={ref}
+		<AriaLink
+			{...linkProps}
+			{...rootAttrs}
+			aria-label={label ?? linkProps['aria-label']}
+			ref={forwardedRef}
 		>
 			{children}
-		</a>
+		</AriaLink>
 	);
 });
 

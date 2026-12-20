@@ -177,3 +177,20 @@ it('should call "onSubmit" callback', async () => {
 
 	expect(fn).toHaveBeenCalledWith('How to do in WooCommerce');
 });
+
+it('should clear the value with the clear button', async () => {
+	const user = userEvent.setup();
+
+	render(<SearchField defaultValue="How to do in WooCommerce" />);
+
+	const input = screen.getByLabelText('Search');
+	const clearButton = screen.getByRole('button', {
+		name: 'Clear search input',
+	});
+
+	expect(input).toHaveValue('How to do in WooCommerce');
+
+	await user.click(clearButton);
+
+	expect(input).toHaveValue('');
+});

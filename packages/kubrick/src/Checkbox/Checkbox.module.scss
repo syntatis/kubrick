@@ -22,7 +22,11 @@
 		align-items: center;
 	}
 
-	.input[type="checkbox"] {
+	.label > span:has(> input[type="checkbox"]) {
+		display: contents;
+	}
+
+	.label input[type="checkbox"] {
 		margin: 0;
 	}
 
@@ -31,12 +35,12 @@
 	}
 
 	&.readOnly,
-	.input:read-only {
+	.label input:read-only {
 		cursor: default;
 	}
 
 	&.disabled,
-	.input:disabled {
+	.label input:disabled {
 		cursor: not-allowed;
 	}
 

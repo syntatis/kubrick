@@ -1,21 +1,19 @@
-import { useRef } from 'react';
-import { AriaButtonProps, useButton } from 'react-aria';
+import { Button } from 'react-aria-components';
 import { useProps } from '../useProps';
 import classes from './SearchField.module.scss';
 
-export const ClearButton = (props: AriaButtonProps) => {
-	const ref = useRef<HTMLButtonElement>(null);
-	const { buttonProps } = useButton(props, ref);
-	const { rootProps } = useProps('SearchField', props);
+export const ClearButton = () => {
+	const { clsx } = useProps('SearchField');
 
 	return (
-		<button
-			{...rootProps({ classNames: classes.clearButton })}
-			{...buttonProps}
+		<Button
 			aria-label="Clear search input"
-			ref={ref}
+			className={clsx({
+				classNames: classes.clearButton,
+				prefixedNames: 'clear-button',
+			})}
 		>
 			<span className="dashicons dashicons-dismiss"></span>
-		</button>
+		</Button>
 	);
 };

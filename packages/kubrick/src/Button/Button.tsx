@@ -1,18 +1,17 @@
-import { mergeProps, useObjectRef } from '@react-aria/utils';
-import { forwardRef, ReactNode } from 'react';
+import { forwardRef, ReactNode, useCallback } from 'react';
 import {
-	AriaButtonProps,
-	HoverProps,
-	useButton,
-	useFocusRing,
-	useHover,
-} from 'react-aria';
+	Button as AriaButton,
+	ButtonProps as AriaButtonProps,
+} from 'react-aria-components';
 import { Affixable, GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import classes from './Button.module.scss';
 
 interface ButtonProps
-	extends Affixable, AriaButtonProps, GlobalProps, HoverProps {
+	extends
+		Affixable,
+		GlobalProps,
+		Omit<AriaButtonProps, 'children' | 'className' | 'id' | 'style'> {
 	children?: ReactNode;
 	/**
 	 * The size of the button.
@@ -38,40 +37,43 @@ interface ButtonProps
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 	(props, forwardedRef) => {
-		const {
-			autoFocus,
-			children,
-			prefix,
-			role,
-			size,
-			suffix,
-			variant = 'primary',
-		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const { buttonProps } = useButton(props, ref);
-		const { hoverProps } = useHover(props);
-		const { focusProps } = useFocusRing({ autoFocus });
-		const { clsx, rootProps } = useProps('Button', props);
+		const { prefix, role, size, suffix, variant = 'primary' } = props;
+		const { clsx, componentProps, rootProps } = useProps('Button', props);
+		const { children, ...buttonProps } = componentProps;
+		const { id: _rootId, ...rootAttrs } = rootProps({
+			classNames: [
+				'button',
+				`${size ? `button-${size}` : ''}`,
+				`button-${variant === 'link-danger' ? 'link' : variant}`,
+				{
+					'button-link-delete': variant === 'link-danger',
+					[classes.hasAffix]: !!prefix || !!suffix,
+				},
+				classes.root,
+			],
+		});
+		const ref = useCallback(
+			(node: HTMLButtonElement | null) => {
+				if (typeof forwardedRef === 'function') {
+					forwardedRef(node);
+				} else if (forwardedRef) {
+					forwardedRef.current = node;
+				}
+
+				if (node) {
+					if (role) {
+						node.setAttribute('role', role);
+					} else {
+						node.removeAttribute('role');
+					}
+				}
+			},
+			[forwardedRef, role]
+		);
 		const hasAffix = !!prefix || !!suffix;
 
 		return (
-			<button
-				{...rootProps({
-					classNames: [
-						'button',
-						`${size ? `button-${size}` : ''}`,
-						`button-${variant === 'link-danger' ? 'link' : variant}`,
-						{
-							'button-link-delete': variant === 'link-danger',
-							[classes.hasAffix]: hasAffix,
-						},
-						classes.root,
-					],
-				})}
-				{...mergeProps(buttonProps, hoverProps, focusProps)}
-				ref={ref}
-				role={role}
-			>
+			<AriaButton {...buttonProps} {...rootAttrs} ref={ref}>
 				{prefix && (
 					<span
 						className={clsx({
@@ -102,7 +104,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 						{suffix}
 					</span>
 				)}
-			</button>
+			</AriaButton>
 		);
 	}
 );

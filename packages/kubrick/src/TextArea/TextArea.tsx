@@ -1,8 +1,18 @@
-import { useObjectRef } from '@react-aria/utils';
-import { forwardRef } from 'react';
-import { AriaTextFieldProps, useTextField } from 'react-aria';
+import { forwardRef, ReactNode, useCallback } from 'react';
+import {
+	TextArea as AriaTextArea,
+	TextField as AriaTextField,
+	TextFieldProps as AriaTextFieldProps,
+	FieldError,
+	Label,
+	Text,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
-import { useErrorMessage } from '../useErrorMessage';
+import {
+	ErrorMessage,
+	getErrorMessageList,
+	VALID_VALIDATION_DETAILS,
+} from '../useErrorMessage';
 import { useProps } from '../useProps';
 import classes from './TextArea.module.scss';
 
@@ -10,7 +20,19 @@ const DEFAULT_ROWS = 5;
 const DEFAULT_COLS = 50;
 
 interface TextAreaProps
-	extends GlobalProps, Omit<AriaTextFieldProps<HTMLTextAreaElement>, 'type'> {
+	extends
+		GlobalProps,
+		Omit<
+			AriaTextFieldProps,
+			| 'children'
+			| 'className'
+			| 'description'
+			| 'errorMessage'
+			| 'id'
+			| 'label'
+			| 'style'
+			| 'type'
+		> {
 	/**
 	 * Defines the number of columns in the `textarea`.
 	 *
@@ -18,16 +40,32 @@ interface TextAreaProps
 	 */
 	cols?: number;
 	/**
+	 * A description for the field. Provides a hint such as why the input is needed.
+	 */
+	description?: ReactNode;
+	/**
 	 * Where to place the description.
 	 *
 	 * @default after-input
 	 */
 	descriptionArea?: 'after-input' | 'before-input';
 	/**
+	 * The error message to display when the input is invalid.
+	 */
+	errorMessage?: ErrorMessage;
+	/**
 	 * Setting this `true` will render the text within the text field
 	 * with a monospace font.
 	 */
 	isCode?: boolean;
+	/**
+	 * The content to render as the label.
+	 */
+	label?: ReactNode;
+	/**
+	 * Temporary text that occupies the text area when it is empty.
+	 */
+	placeholder?: string;
 	/**
 	 * Defines the number of rows in the `textarea`.
 	 *
@@ -49,112 +87,144 @@ interface TextAreaProps
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 	(props, forwardedRef) => {
 		const {
-			cols = DEFAULT_COLS,
-			description,
-			descriptionArea,
-			errorMessage,
-			isDisabled,
-			isRequired,
-			label,
-			rows = DEFAULT_ROWS,
-		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const { clsx, componentProps, rootProps } = useProps('TextArea', props);
-		const {
-			descriptionProps,
-			errorMessageProps,
-			inputProps,
-			isInvalid,
-			labelProps,
-			validationDetails,
-			validationErrors,
-		} = useTextField(
-			{
-				...componentProps,
-				inputElementType: 'textarea',
+			clsx,
+			componentProps: {
+				cols = DEFAULT_COLS,
+				description,
+				descriptionArea,
+				errorMessage,
+				isCode,
+				label,
+				placeholder,
+				rows = DEFAULT_ROWS,
+				...racProps
 			},
-			ref
+			rootProps,
+		} = useProps('TextArea', props);
+		const rootAttrs = rootProps({ classNames: [classes.root] });
+		const rootRef = useCallback(
+			(node: HTMLDivElement | null) => {
+				if (!node) {
+					return;
+				}
+
+				if (rootAttrs.id) {
+					node.id = rootAttrs.id;
+				} else {
+					node.removeAttribute('id');
+				}
+			},
+			[rootAttrs.id]
 		);
-		const { errorMessageList } = useErrorMessage({
-			errorMessage,
-			isInvalid,
-			validationDetails,
-			validationErrors,
+		const errorClassName = clsx({
+			classNames: classes.errorMessage,
+			prefixedNames: 'error-message',
 		});
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.descriptionBeforeInput]:
-								descriptionArea === 'before-input',
-							[classes.disabled]: isDisabled,
-							[classes.invalid]: isInvalid,
-						},
-					],
-				})}
+			<AriaTextField
+				{...racProps}
+				className={({ isDisabled, isInvalid }) =>
+					clsx({
+						classNames: [
+							rootAttrs.className,
+							{
+								[classes.descriptionBeforeInput]:
+									descriptionArea === 'before-input',
+								[classes.disabled]: isDisabled,
+								[classes.invalid]: isInvalid,
+							},
+						],
+					}) ?? ''
+				}
+				data-testid={rootAttrs['data-testid']}
+				ref={rootRef}
+				style={rootAttrs.style}
+				validationBehavior={racProps.validationBehavior ?? 'aria'}
 			>
-				{label && (
-					<label
-						{...labelProps}
-						className={clsx({
-							classNames: classes.label,
-							prefixedNames: 'label',
-						})}
-					>
-						{label}
-						{isRequired ?
-							<span
+				{({ isInvalid }) => (
+					<>
+						{label && (
+							<Label
 								className={clsx({
-									classNames: classes.markedRequired,
-									prefixedNames: 'marked-required',
+									classNames: classes.label,
+									prefixedNames: 'label',
 								})}
 							>
-								*
-							</span>
-						:	''}
-					</label>
+								{label}
+								{props.isRequired ?
+									<span
+										className={clsx({
+											classNames: classes.markedRequired,
+											prefixedNames: 'marked-required',
+										})}
+									>
+										*
+									</span>
+								:	''}
+							</Label>
+						)}
+						<AriaTextArea
+							className={clsx({
+								classNames: {
+									[classes.input]: true,
+									['code']: isCode,
+								},
+								prefixedNames: 'input',
+							})}
+							cols={cols}
+							placeholder={placeholder}
+							ref={forwardedRef}
+							rows={rows}
+						/>
+						{isInvalid ?
+							<FieldError className={errorClassName} elementType="div">
+								{({ validationDetails, validationErrors }) => {
+									const messages = getErrorMessageList({
+										errorMessage,
+										isInvalid: true,
+										validationDetails,
+										validationErrors,
+									});
+
+									return messages.length ?
+											messages.map((message) => (
+												<p key={String(message)}>{message}</p>
+											))
+										:	null;
+								}}
+							</FieldError>
+						: errorMessage ?
+							<Text
+								className={errorClassName}
+								elementType="div"
+								slot="errorMessage"
+							>
+								{getErrorMessageList({
+									errorMessage,
+									isInvalid: false,
+									validationDetails: VALID_VALIDATION_DETAILS,
+									validationErrors: [],
+								}).map((message) => (
+									<p key={String(message)}>{message}</p>
+								))}
+							</Text>
+						:	null}
+						{description && (
+							<Text
+								className={clsx({
+									classNames: [classes.description, 'description'],
+									prefixedNames: 'description',
+								})}
+								elementType="p"
+								slot="description"
+							>
+								{description}
+							</Text>
+						)}
+					</>
 				)}
-				<textarea
-					{...inputProps}
-					className={clsx({
-						classNames: {
-							[classes.input]: true,
-							['code']: props.isCode,
-						},
-						prefixedNames: 'input',
-					})}
-					cols={cols}
-					ref={ref}
-					rows={rows}
-				/>
-				{errorMessageList.length >= 1 && (
-					<div
-						{...errorMessageProps}
-						className={clsx({
-							classNames: classes.errorMessage,
-							prefixedNames: 'error-message',
-						})}
-					>
-						{errorMessageList.map((message) => {
-							return <p key={String(message)}>{message}</p>;
-						})}
-					</div>
-				)}
-				{description && (
-					<p
-						{...descriptionProps}
-						className={clsx({
-							classNames: [classes.description, 'description'],
-							prefixedNames: 'description',
-						})}
-					>
-						{description}
-					</p>
-				)}
-			</div>
+			</AriaTextField>
 		);
 	}
 );

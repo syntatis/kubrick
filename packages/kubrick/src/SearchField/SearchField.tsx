@@ -1,21 +1,58 @@
-import { useObjectRef } from '@react-aria/utils';
-import { forwardRef } from 'react';
-import { AriaSearchFieldProps, useSearchField } from 'react-aria';
-import { useSearchFieldState } from 'react-stately';
+import { forwardRef, ReactNode, useCallback } from 'react';
+import {
+	SearchField as AriaSearchField,
+	SearchFieldProps as AriaSearchFieldProps,
+	FieldError,
+	Input,
+	Label,
+	Text,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
-import { useErrorMessage } from '../useErrorMessage';
+import {
+	ErrorMessage,
+	getErrorMessageList,
+	VALID_VALIDATION_DETAILS,
+} from '../useErrorMessage';
 import { useProps } from '../useProps';
 import { ClearButton } from './ClearButton';
 import classes from './SearchField.module.scss';
 
 interface SearchFieldProps
-	extends GlobalProps, Omit<AriaSearchFieldProps, 'type'> {
+	extends
+		GlobalProps,
+		Omit<
+			AriaSearchFieldProps,
+			| 'children'
+			| 'className'
+			| 'description'
+			| 'errorMessage'
+			| 'id'
+			| 'label'
+			| 'style'
+			| 'type'
+		> {
+	/**
+	 * A description for the field. Provides a hint such as what the search field is for.
+	 */
+	description?: ReactNode;
 	/**
 	 * Where to place the description.
 	 *
 	 * @default after-input
 	 */
 	descriptionArea?: 'after-input' | 'before-input';
+	/**
+	 * The error message to display when the input is invalid.
+	 */
+	errorMessage?: ErrorMessage;
+	/**
+	 * The content to render as the label.
+	 */
+	label?: ReactNode;
+	/**
+	 * Temporary text that occupies the search field when it is empty.
+	 */
+	placeholder?: string;
 }
 
 /**
@@ -34,112 +71,147 @@ interface SearchFieldProps
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
 	(props, forwardedRef) => {
 		const {
-			description,
-			descriptionArea,
-			errorMessage,
-			isDisabled,
-			isRequired,
-			label,
-		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const { clsx, componentProps, rootProps } = useProps('SearchField', props);
-		const state = useSearchFieldState(props);
-		const {
-			clearButtonProps,
-			descriptionProps,
-			errorMessageProps,
-			inputProps,
-			isInvalid,
-			labelProps,
-			validationDetails,
-			validationErrors,
-		} = useSearchField(componentProps, state, ref);
-		const { errorMessageList } = useErrorMessage({
-			errorMessage,
-			isInvalid,
-			validationDetails,
-			validationErrors,
+			clsx,
+			componentProps: {
+				description,
+				descriptionArea,
+				errorMessage,
+				label,
+				placeholder,
+				...racProps
+			},
+			rootProps,
+		} = useProps('SearchField', props);
+		const rootAttrs = rootProps({ classNames: [classes.root] });
+		const rootRef = useCallback(
+			(node: HTMLDivElement | null) => {
+				if (!node) {
+					return;
+				}
+
+				if (rootAttrs.id) {
+					node.id = rootAttrs.id;
+				} else {
+					node.removeAttribute('id');
+				}
+			},
+			[rootAttrs.id]
+		);
+		const errorClassName = clsx({
+			classNames: classes.errorMessage,
+			prefixedNames: 'error-message',
 		});
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.descriptionBeforeInput]:
-								descriptionArea === 'before-input',
-							[classes.disabled]: isDisabled,
-							[classes.invalid]: isInvalid,
-						},
-					],
-				})}
+			<AriaSearchField
+				{...racProps}
+				className={({ isDisabled, isInvalid }) =>
+					clsx({
+						classNames: [
+							rootAttrs.className,
+							{
+								[classes.descriptionBeforeInput]:
+									descriptionArea === 'before-input',
+								[classes.disabled]: isDisabled,
+								[classes.invalid]: isInvalid,
+							},
+						],
+					}) ?? ''
+				}
+				data-testid={rootAttrs['data-testid']}
+				ref={rootRef}
+				style={rootAttrs.style}
+				validationBehavior={racProps.validationBehavior ?? 'aria'}
 			>
-				{label && (
-					<label
-						{...labelProps}
-						className={clsx({
-							classNames: classes.label,
-							prefixedNames: 'label',
-						})}
-					>
-						{label}
-						{isRequired ?
-							<span
+				{({ isEmpty, isInvalid }) => (
+					<>
+						{label && (
+							<Label
 								className={clsx({
-									classNames: classes.markedRequired,
-									prefixedNames: 'marked-required',
+									classNames: classes.label,
+									prefixedNames: 'label',
 								})}
 							>
-								*
-							</span>
-						:	''}
-					</label>
+								{label}
+								{props.isRequired ?
+									<span
+										className={clsx({
+											classNames: classes.markedRequired,
+											prefixedNames: 'marked-required',
+										})}
+									>
+										*
+									</span>
+								:	''}
+							</Label>
+						)}
+						<div
+							className={clsx({
+								classNames: classes.inputWrapper,
+								prefixedNames: 'input-wrapper',
+							})}
+						>
+							<Input
+								className={clsx({
+									classNames: {
+										[classes.input]: true,
+									},
+									prefixedNames: 'input',
+								})}
+								placeholder={placeholder}
+								ref={forwardedRef}
+								type="search"
+							/>
+							{!isEmpty && <ClearButton />}
+						</div>
+						{isInvalid ?
+							<FieldError className={errorClassName} elementType="div">
+								{({ validationDetails, validationErrors }) => {
+									const messages = getErrorMessageList({
+										errorMessage,
+										isInvalid: true,
+										validationDetails,
+										validationErrors,
+									});
+
+									return messages.length ?
+											messages.map((message) => (
+												<p key={String(message)}>{message}</p>
+											))
+										:	null;
+								}}
+							</FieldError>
+						: errorMessage ?
+							<Text
+								className={errorClassName}
+								elementType="div"
+								slot="errorMessage"
+							>
+								{getErrorMessageList({
+									errorMessage,
+									isInvalid: false,
+									validationDetails: VALID_VALIDATION_DETAILS,
+									validationErrors: [],
+								}).map((message) => (
+									<p key={String(message)}>{message}</p>
+								))}
+							</Text>
+						:	null}
+						{description && (
+							<Text
+								className={clsx({
+									classNames: [classes.description, 'description'],
+									prefixedNames: 'description',
+								})}
+								elementType="p"
+								slot="description"
+							>
+								{description}
+							</Text>
+						)}
+					</>
 				)}
-				<div
-					className={clsx({
-						classNames: classes.inputWrapper,
-						prefixedNames: 'input-wrapper',
-					})}
-				>
-					<input
-						{...inputProps}
-						className={clsx({
-							classNames: {
-								[classes.input]: true,
-							},
-							prefixedNames: 'input',
-						})}
-						ref={ref}
-						type="search"
-					/>
-					{state.value && <ClearButton {...clearButtonProps} />}
-				</div>
-				{errorMessageList.length >= 1 && (
-					<div
-						{...errorMessageProps}
-						className={clsx({
-							classNames: classes.errorMessage,
-							prefixedNames: 'error-message',
-						})}
-					>
-						{errorMessageList.map((message) => {
-							return <p key={String(message)}>{message}</p>;
-						})}
-					</div>
-				)}
-				{description && (
-					<p
-						{...descriptionProps}
-						className={clsx({
-							classNames: [classes.description, 'description'],
-							prefixedNames: 'description',
-						})}
-					>
-						{description}
-					</p>
-				)}
-			</div>
+			</AriaSearchField>
 		);
 	}
 );

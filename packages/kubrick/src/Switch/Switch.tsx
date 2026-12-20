@@ -1,18 +1,21 @@
-import { forwardRef, ReactNode } from 'react';
+import { forwardRef, ReactNode, useCallback } from 'react';
 import {
-	AriaSwitchProps,
-	useFocusRing,
-	useId,
-	useObjectRef,
-	useSwitch,
-	VisuallyHidden,
-} from 'react-aria';
-import { useToggleState } from 'react-stately';
+	SwitchButton,
+	SwitchField,
+	SwitchFieldProps,
+	Text,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import classes from './Switch.module.scss';
 
-interface SwitchProps extends GlobalProps, Omit<AriaSwitchProps, 'children'> {
+interface SwitchProps
+	extends
+		GlobalProps,
+		Omit<
+			SwitchFieldProps,
+			'children' | 'className' | 'id' | 'inputRef' | 'style'
+		> {
 	/**
 	 * A description for the field. Provides a hint such for what the input is more about.
 	 */
@@ -35,109 +38,110 @@ interface SwitchProps extends GlobalProps, Omit<AriaSwitchProps, 'children'> {
  */
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 	(props, forwardedRef) => {
-		const { description, label } = props;
-		const ref = useObjectRef(forwardedRef);
-		const state = useToggleState(props);
 		const { clsx, componentProps, rootProps } = useProps('Switch', props);
-		const { inputProps, isDisabled, isReadOnly, isSelected, labelProps } =
-			useSwitch(
-				{
-					...componentProps,
-					children: label,
-				},
-				state,
-				ref
-			);
-		const { focusProps, isFocusVisible } = useFocusRing();
-		// eslint-disable-next-line @eslint-react/rules-of-hooks
-		const descriptionId = description ? useId() : undefined;
+		const { description, label, ...switchProps } = componentProps;
+		const rootAttrs = rootProps({ classNames: [classes.root] });
+		const rootRef = useCallback(
+			(node: HTMLDivElement | null) => {
+				if (!node) {
+					return;
+				}
+
+				if (rootAttrs.id) {
+					node.id = rootAttrs.id;
+				} else {
+					node.removeAttribute('id');
+				}
+			},
+			[rootAttrs.id]
+		);
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.isDisabled]: isDisabled,
-							[classes.isSelected]: isSelected,
-						},
-					],
-				})}
-				data-disabled={isDisabled || undefined}
-				data-readonly={isReadOnly || undefined}
-				data-selected={isSelected || undefined}
+			<SwitchField
+				{...switchProps}
+				className={({ isDisabled, isSelected }) =>
+					clsx({
+						classNames: [
+							rootAttrs.className,
+							{
+								[classes.isDisabled]: isDisabled,
+								[classes.isSelected]: isSelected,
+							},
+						],
+					}) ?? ''
+				}
+				data-testid={rootAttrs['data-testid']}
+				inputRef={forwardedRef}
+				ref={rootRef}
+				style={rootAttrs.style}
+				validationBehavior={switchProps.validationBehavior ?? 'aria'}
 			>
-				<label {...labelProps}>
-					<VisuallyHidden>
-						<input
-							{...inputProps}
-							{...focusProps}
-							aria-describedby={descriptionId}
-							ref={ref}
-						/>
-					</VisuallyHidden>
-					<div
-						className={clsx({
-							classNames: [classes.input],
-							prefixedNames: 'input',
-						})}
-					>
-						<svg aria-hidden="true" height={28} width={44}>
-							<rect
-								className={clsx({
-									classNames: [classes.track],
-								})}
-								height={20}
-								rx={10}
-								width={36}
-								x={4}
-								y={4}
-							/>
-							<circle
-								className={clsx({
-									classNames: [classes.thumb],
-								})}
-								cx={state.isSelected ? 30 : 14}
-								cy={14}
-								r={8}
-							/>
-							{isFocusVisible && (
-								<rect
-									className={clsx({
-										classNames: [classes.focusRing],
-										prefixedNames: 'focusRing',
-									})}
-									fill="none"
-									height={26}
-									rx={14}
-									strokeWidth={2}
-									width={42}
-									x={1}
-									y={1}
-								/>
-							)}
-						</svg>
-						<span
+				<SwitchButton>
+					{({ isFocusVisible, isSelected }) => (
+						<div
 							className={clsx({
-								prefixedNames: 'label',
+								classNames: [classes.input],
+								prefixedNames: 'input',
 							})}
 						>
-							{label}
-						</span>
-					</div>
-				</label>
+							<svg aria-hidden="true" height={28} width={44}>
+								<rect
+									className={clsx({
+										classNames: [classes.track],
+									})}
+									height={20}
+									rx={10}
+									width={36}
+									x={4}
+									y={4}
+								/>
+								<circle
+									className={clsx({
+										classNames: [classes.thumb],
+									})}
+									cx={isSelected ? 30 : 14}
+									cy={14}
+									r={8}
+								/>
+								{isFocusVisible && (
+									<rect
+										className={clsx({
+											classNames: [classes.focusRing],
+											prefixedNames: 'focusRing',
+										})}
+										fill="none"
+										height={26}
+										rx={14}
+										strokeWidth={2}
+										width={42}
+										x={1}
+										y={1}
+									/>
+								)}
+							</svg>
+							<span
+								className={clsx({
+									prefixedNames: 'label',
+								})}
+							>
+								{label}
+							</span>
+						</div>
+					)}
+				</SwitchButton>
 				{description && (
-					<p
+					<Text
 						className={clsx({
 							classNames: ['description'],
 							prefixedNames: 'description',
 						})}
-						id={descriptionId}
+						elementType="p"
+						slot="description"
 					>
 						{description}
-					</p>
+					</Text>
 				)}
-			</div>
+			</SwitchField>
 		);
 	}
 );

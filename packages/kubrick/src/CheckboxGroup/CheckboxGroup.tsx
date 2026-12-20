@@ -1,20 +1,30 @@
-import { AriaCheckboxGroupProps, useCheckboxGroup } from '@react-aria/checkbox';
-import { useObjectRef } from '@react-aria/utils';
+import { forwardRef, ReactElement, ReactNode } from 'react';
 import {
-	CheckboxGroupState,
-	useCheckboxGroupState,
-} from '@react-stately/checkbox';
-import { createContext, forwardRef, ReactElement, ReactNode } from 'react';
+	CheckboxGroup as AriaCheckboxGroup,
+	CheckboxGroupProps as AriaCheckboxGroupProps,
+	FieldError,
+	Label,
+	Text,
+} from 'react-aria-components';
 import { CheckboxProps } from '../Checkbox';
 import { GlobalProps } from '../types';
+import { ErrorMessage } from '../useErrorMessage';
 import { useProps } from '../useProps';
 import classes from './CheckboxGroup.module.scss';
 
-export const CheckboxGroupContext = createContext<CheckboxGroupState | null>(
-	null
-);
-
-interface CheckboxGroupProps extends AriaCheckboxGroupProps, GlobalProps {
+interface CheckboxGroupProps
+	extends
+		GlobalProps,
+		Omit<
+			AriaCheckboxGroupProps,
+			| 'children'
+			| 'className'
+			| 'description'
+			| 'errorMessage'
+			| 'id'
+			| 'label'
+			| 'style'
+		> {
 	children: ReactElement<CheckboxProps> | ReactElement<CheckboxProps>[];
 	description?: ReactNode;
 	/**
@@ -23,6 +33,14 @@ interface CheckboxGroupProps extends AriaCheckboxGroupProps, GlobalProps {
 	 * @before 'after-input'
 	 */
 	descriptionArea?: 'after-input' | 'before-input';
+	/**
+	 * The error message to display when the group is invalid.
+	 */
+	errorMessage?: ErrorMessage;
+	/**
+	 * The content to render as the label.
+	 */
+	label?: ReactNode;
 	/**
 	 * The orientation of the checkbox group.
 	 *
@@ -43,57 +61,48 @@ interface CheckboxGroupProps extends AriaCheckboxGroupProps, GlobalProps {
  */
 export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
 	(props, forwardedRef) => {
+		const { clsx, componentProps, rootProps } = useProps(
+			'CheckboxGroup',
+			props
+		);
 		const {
 			children,
 			description,
 			descriptionArea,
 			errorMessage,
-			isRequired,
 			label,
 			orientation = 'vertical',
-		} = props;
-		const { clsx, componentProps, rootProps } = useProps(
-			'CheckboxGroup',
-			props
-		);
-		const ref = useObjectRef(forwardedRef);
-		const state = useCheckboxGroupState(componentProps);
-		const {
-			descriptionProps,
-			errorMessageProps,
-			groupProps,
-			isInvalid,
-			labelProps,
-			validationDetails,
-			validationErrors,
-		} = useCheckboxGroup(componentProps, state);
+			...checkboxGroupProps
+		} = componentProps;
+		const rootAttrs = rootProps({
+			classNames: [
+				classes.root,
+				{
+					[classes.descriptionBeforeInput]: descriptionArea === 'before-input',
+					[classes.horizontal]: orientation === 'horizontal',
+				},
+			],
+		});
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.descriptionBeforeInput]:
-								descriptionArea === 'before-input',
-							[classes.horizontal]: orientation === 'horizontal',
-						},
-					],
-				})}
-				{...groupProps}
-				aria-invalid={isInvalid}
-				ref={ref}
+			<AriaCheckboxGroup
+				{...checkboxGroupProps}
+				className={rootAttrs.className}
+				data-testid={rootAttrs['data-testid']}
+				ref={forwardedRef}
+				style={rootAttrs.style}
+				validationBehavior={checkboxGroupProps.validationBehavior ?? 'aria'}
 			>
 				{label && (
-					<span
-						{...labelProps}
+					<Label
 						className={clsx({
 							classNames: classes.label,
 							prefixedNames: 'label',
 						})}
+						elementType="span"
 					>
 						{label}
-						{isRequired ?
+						{props.isRequired ?
 							<span
 								className={clsx({
 									classNames: classes.markedRequired,
@@ -103,48 +112,54 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
 								*
 							</span>
 						:	''}
-					</span>
+					</Label>
 				)}
-				<CheckboxGroupContext.Provider value={state}>
-					<div
-						className={clsx({
-							classNames: classes.items,
-							prefixedNames: 'items',
-						})}
-					>
-						{children}
-					</div>
-				</CheckboxGroupContext.Provider>
+				<div
+					className={clsx({
+						classNames: classes.items,
+						prefixedNames: 'items',
+					})}
+				>
+					{children}
+				</div>
 				{description && (
-					<div
-						{...descriptionProps}
+					<Text
 						className={clsx({
 							classNames: classes.description,
 							prefixedNames: 'description',
 						})}
+						elementType="div"
+						slot="description"
 					>
 						{description}
-					</div>
+					</Text>
 				)}
-				{isInvalid && (
-					<div
-						{...errorMessageProps}
-						className={clsx({
-							classNames: classes.errorMessage,
-							prefixedNames: 'error-message',
-						})}
-					>
-						{typeof errorMessage === 'function' ?
-							errorMessage({
-								isInvalid,
-								validationDetails,
-								validationErrors,
-							})
-						:	errorMessage}
-						{validationErrors.join(' ')}
-					</div>
-				)}
-			</div>
+				<FieldError
+					className={clsx({
+						classNames: classes.errorMessage,
+						prefixedNames: 'error-message',
+					})}
+					elementType="div"
+				>
+					{({ isInvalid, validationDetails, validationErrors }) => {
+						const message =
+							typeof errorMessage === 'function' ?
+								errorMessage({
+									isInvalid,
+									validationDetails,
+									validationErrors,
+								})
+							:	errorMessage;
+
+						return (
+							<>
+								{message}
+								{validationErrors.join(' ')}
+							</>
+						);
+					}}
+				</FieldError>
+			</AriaCheckboxGroup>
 		);
 	}
 );

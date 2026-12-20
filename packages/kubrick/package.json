@@ -1,9 +1,9 @@
 {
   "name": "@syntatis/kubrick",
   "description": "Classic Admin UI for WordPress® built with React.js",
-	"repository": {
-		"url": "https://github.com/syntatis/kubrick"
-	},
+  "repository": {
+    "url": "https://github.com/syntatis/kubrick"
+  },
   "version": "0.3.0",
   "license": "MIT",
   "type": "module",
@@ -26,13 +26,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@react-aria/checkbox": "^3.16.1",
     "@react-aria/focus": "^3.21.1",
     "@react-aria/utils": "^3.26.0",
-    "@react-stately/checkbox": "^3.6.1",
     "@react-stately/collections": "^3.12.7",
     "clsx": "^2.1.1",
     "react-aria": "^3.43.1",
+    "react-aria-components": "^1.23.0",
     "react-stately": "^3.41.0"
   },
   "devDependencies": {
