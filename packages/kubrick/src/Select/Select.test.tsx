@@ -11,7 +11,7 @@ it('should render the component', () => {
 
 	const select = screen.getByLabelText('Site Language');
 
-	expect(select).toHaveRole('combobox');
+	expect(select).toHaveRole('button');
 	expect(select).toBeEnabled();
 });
 
@@ -85,7 +85,7 @@ it('should not change "type" attribute', () => {
 	const select = screen.getByLabelText('Site Language');
 	const root = screen.getByTestId('select');
 
-	expect(select).not.toHaveAttribute('type');
+	expect(select).toHaveAttribute('type', 'button');
 	expect(root).not.toHaveAttribute('type');
 });
 
@@ -113,7 +113,7 @@ it('should be marked as required', () => {
 
 	const select = screen.getByLabelText(new RegExp('Site Language *'));
 
-	expect(select).toBeRequired();
+	expect(select).toHaveAttribute('aria-required', 'true');
 });
 
 it('should be marked invalid', () => {
@@ -132,20 +132,30 @@ it('should show the error message (controlled)', () => {
 	expect(select).toHaveAccessibleDescription('An unexpected error occurrred.');
 });
 
+it('should show the placeholder when no item is selected', () => {
+	render(<Select />);
+
+	const select = screen.getByLabelText('Site Language');
+	const placeholder = select.querySelector('[data-placeholder]');
+
+	expect(placeholder).toHaveTextContent('— Select —');
+});
+
 it('should have selected item value', () => {
 	render(<Select selectedItem="Bahasa Indonesia" />);
 
 	const select = screen.getByLabelText('Site Language');
 
-	expect(select).toHaveValue('');
+	expect(select).toHaveTextContent('Bahasa Indonesia');
 });
 
-it('should default to first item when selected item passed is invalid', () => {
+it('should show the placeholder when selected item passed is invalid', () => {
 	render(<Select selectedItem="Bahasa" />);
 
 	const select = screen.getByLabelText('Site Language');
+	const placeholder = select.querySelector('[data-placeholder]');
 
-	expect(select).toHaveValue('');
+	expect(placeholder).toHaveTextContent('— Select —');
 });
 
 it('should call "onSelectionChange" callback when selecting an option', async () => {
@@ -156,18 +166,20 @@ it('should call "onSelectionChange" callback when selecting an option', async ()
 
 	const select = screen.getByLabelText('Site Language');
 
-	await user.selectOptions(select, 'Afrikaans');
+	await user.click(select);
+	await user.click(await screen.findByRole('option', { name: 'Afrikaans' }));
 
-	expect(select).toHaveValue('af');
+	expect(select).toHaveTextContent('Afrikaans');
 	expect(fn).toHaveBeenCalledOnce();
 	expect(fn).toHaveBeenCalledWith('af');
 });
 
-it('should be marked as invalid based on value evaluation', async () => {
+it('should be marked as invalid based on value evaluation', () => {
 	render(
 		<Select
+			selectedItem="af"
 			validate={(v) => {
-				if (v === '') {
+				if (v === 'af') {
 					return 'Invalid selected value!';
 				}
 			}}
