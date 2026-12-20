@@ -30,7 +30,7 @@
 		"php": "^7.4 || ^8.0"
 	},
 	"require-dev": {
-		"composer/installers": "^2.2",
+		"composer/installers": "^2.4",
 		"roots/wordpress": "6.6"
 	}
 }
