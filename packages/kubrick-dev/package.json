@@ -30,8 +30,8 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "@syntatis/eslint-config": "file:../packages/eslint-config",
-    "@syntatis/stylelint-config": "file:../packages/stylelint-config",
+    "@syntatis/eslint-config": "file:../eslint-config",
+    "@syntatis/stylelint-config": "file:../stylelint-config",
     "@typescript-eslint/eslint-plugin": "^8.65.0",
     "@typescript-eslint/parser": "^8.65.0",
     "@vitejs/plugin-react": "^6.0.4",
