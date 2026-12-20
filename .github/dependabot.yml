@@ -45,7 +45,7 @@ updates:
         versions: [">6"]
       # Keep the version to align with the current stable WordPress version.
       - dependency-name: "@wordpress/icons"
-        versions: [">11"]
+        versions: [">19"]
     schedule:
       interval: "weekly"
       day: "sunday"
