@@ -19,7 +19,6 @@
     "@storybook/react-vite": "^11.0.7",
     "@syntatis/eslint-config": "file:./packages/eslint-config",
     "@syntatis/kubrick": "file:./packages/kubrick",
-    "@syntatis/kubrick-dev": "file:./packages/kubrick-dev",
     "@syntatis/stylelint-config": "file:./packages/stylelint-config",
     "@types/js-yaml": "^4.0.9",
     "@types/react": "^18.2.48",
@@ -38,7 +37,7 @@
     "typescript": "^6.0.3"
   },
   "scripts": {
-    "build": "npm run build -w @syntatis/kubrick -w @syntatis/kubrick-dev",
+    "build": "npm run build -w @syntatis/kubrick",
     "fmt": "npm run fmt:scripts && npm run fmt:styles",
     "fmt:scripts": "eslint . --fix",
     "fmt:styles": "stylelint '**/*.scss' --fix",
