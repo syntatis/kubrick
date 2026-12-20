@@ -1,0 +1,71 @@
+@use '../../scss/variables/colors';
+
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+}
+
+.header {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.label {
+	font-weight: 600;
+}
+
+.value {
+	color: colors.$input-description;
+}
+
+.track {
+	position: relative;
+	height: 12px;
+	overflow: hidden;
+	background-color: colors.$gray-10;
+	border: 1px solid colors.$gray-50;
+	border-radius: 3px;
+}
+
+.fill {
+	height: 100%;
+	background-color: var(--kubrick-accent-color);
+	border-radius: inherit;
+	transition: width 0.2s ease-in-out;
+}
+
+.indeterminate {
+	.fill {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: -40%;
+		width: 40%;
+		animation: indeterminate 1.2s ease-in-out infinite;
+	}
+}
+
+@keyframes indeterminate {
+	from {
+		inset-inline-start: -40%;
+	}
+
+	to {
+		inset-inline-start: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fill {
+		transition: none;
+	}
+
+	.indeterminate .fill {
+		inset-inline-start: 0;
+		width: 100%;
+		animation: none;
+	}
+}
