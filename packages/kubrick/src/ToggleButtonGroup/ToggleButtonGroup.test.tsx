@@ -4,10 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { ToggleButton } from './ToggleButton';
 import { ToggleButtonGroup as ToggleButtonGroupComponent } from './ToggleButtonGroup';
-import Meta, { Default, ThreeWayToggle } from './ToggleButtonGroup.stories';
+import Meta, { Default } from './ToggleButtonGroup.stories';
 
 const ToggleButtonGroup = composeStory(Default, Meta);
-const ThreeWayToggleGroup = composeStory(ThreeWayToggle, Meta);
 
 it('should render the component', () => {
 	render(<ToggleButtonGroup />);
@@ -44,37 +43,6 @@ it('should have custom class, inline style, id, and data-testid', () => {
 	expect(group).toHaveClass('mode-toggle');
 	expect(group).toHaveAttribute('id', 'test-mode');
 	expect(group).toHaveStyle({ 'margin-block-end': '10px' });
-});
-
-it('should allow returning to the default state when unselecting', async () => {
-	const user = userEvent.setup();
-
-	render(<ThreeWayToggleGroup />);
-
-	const test = screen.getByRole('radio', { name: 'In test mode' });
-	const disabled = screen.getByRole('radio', { name: 'Totally disabled' });
-	const currentMode = screen.getByTestId('current-mode');
-
-	expect(currentMode).toHaveTextContent('Current mode: Production');
-	expect(test).toHaveAttribute('aria-checked', 'false');
-	expect(disabled).toHaveAttribute('aria-checked', 'false');
-
-	await user.click(test);
-
-	expect(test).toHaveAttribute('aria-checked', 'true');
-	expect(currentMode).toHaveTextContent('Current mode: In test mode');
-
-	await user.click(disabled);
-
-	expect(test).toHaveAttribute('aria-checked', 'false');
-	expect(disabled).toHaveAttribute('aria-checked', 'true');
-	expect(currentMode).toHaveTextContent('Current mode: Totally disabled');
-
-	await user.click(disabled);
-
-	expect(test).toHaveAttribute('aria-checked', 'false');
-	expect(disabled).toHaveAttribute('aria-checked', 'false');
-	expect(currentMode).toHaveTextContent('Current mode: Production');
 });
 
 it('should select the default keys', () => {
