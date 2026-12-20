@@ -6,6 +6,7 @@ export * from './Checkbox';
 export * from './CheckboxGroup';
 export * from './ComboBox';
 export * from './Dialog';
+export * from './FileUpload';
 export * from './IconButton';
 export * from './IconLinkButton';
 export * from './Link';
