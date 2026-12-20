@@ -1,13 +1,15 @@
 import { ReactNode } from 'react';
 
-interface UseErrorMessageArgs {
-	errorMessage?:
-		| ((args: {
-				isInvalid: boolean;
-				validationDetails: ValidityState;
-				validationErrors: string[];
-		  }) => ReactNode)
-		| ReactNode;
+export type ErrorMessage =
+	| ((args: {
+			isInvalid: boolean;
+			validationDetails: ValidityState;
+			validationErrors: string[];
+	  }) => ReactNode)
+	| ReactNode;
+
+export interface ErrorMessageArgs {
+	errorMessage?: ErrorMessage;
 	isInvalid: boolean;
 	validationDetails: ValidityState;
 	validationErrors: string[];
@@ -17,9 +19,21 @@ interface UseErrorMessageReturn {
 	errorMessageList: Array<ReactNode>;
 }
 
-export function useErrorMessage(
-	props: UseErrorMessageArgs
-): UseErrorMessageReturn {
+export const VALID_VALIDATION_DETAILS: ValidityState = {
+	badInput: false,
+	customError: false,
+	patternMismatch: false,
+	rangeOverflow: false,
+	rangeUnderflow: false,
+	stepMismatch: false,
+	tooLong: false,
+	tooShort: false,
+	typeMismatch: false,
+	valid: true,
+	valueMissing: false,
+};
+
+export function getErrorMessageList(props: ErrorMessageArgs): Array<ReactNode> {
 	const errorMessageList: Array<ReactNode> = [];
 	const { isInvalid, validationDetails, validationErrors } = props;
 	const { errorMessage: errorMessageProps } = props;
@@ -37,7 +51,13 @@ export function useErrorMessage(
 	}
 	errorMessageList.push(...validationErrors);
 
+	return errorMessageList;
+}
+
+export function useErrorMessage(
+	props: ErrorMessageArgs
+): UseErrorMessageReturn {
 	return {
-		errorMessageList: errorMessageList || [],
+		errorMessageList: getErrorMessageList(props),
 	};
 }

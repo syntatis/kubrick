@@ -1,6 +1,8 @@
-import { mergeProps, useObjectRef } from '@react-aria/utils';
 import { forwardRef, ReactNode } from 'react';
-import { AriaLinkOptions, HoverProps, useHover, useLink } from 'react-aria';
+import {
+	Link as AriaLink,
+	LinkProps as AriaLinkProps,
+} from 'react-aria-components';
 import { Affixable, GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import classes from './Link.module.scss';
@@ -9,9 +11,11 @@ export interface LinkProps
 	extends
 		Affixable,
 		GlobalProps,
-		Omit<HoverProps, 'isDisabled'>,
 		Omit<
-			AriaLinkOptions,
+			AriaLinkProps,
+			| 'children'
+			| 'className'
+			| 'id'
 			| 'isDisabled'
 			| 'onKeyDown'
 			| 'onKeyUp'
@@ -20,6 +24,7 @@ export interface LinkProps
 			| 'onPressEnd'
 			| 'onPressStart'
 			| 'onPressUp'
+			| 'style'
 		> {
 	/**
 	 * The content to display inside the link.
@@ -43,27 +48,28 @@ export interface LinkProps
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
 	(props, forwardedRef) => {
-		const { children, prefix, suffix, variant } = props;
-		const ref = useObjectRef(forwardedRef);
+		const { prefix, suffix, variant } = props;
 		const { clsx, componentProps, rootProps } = useProps('Link', props);
-		const { linkProps } = useLink(componentProps, ref);
-		const { hoverProps } = useHover(componentProps);
+		const { children, ...linkProps } = componentProps;
+		const { id: _rootId, ...rootAttrs } = rootProps({
+			classNames: [
+				classes.root,
+				{
+					[classes.variantDanger]: variant === 'danger',
+					[classes.variantWarning]: variant === 'warning',
+				},
+			],
+		});
 		const hasAffix = !!prefix || !!suffix;
 
 		return (
-			<a
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.hasAffix]: hasAffix,
-							[classes.variantDanger]: variant === 'danger',
-							[classes.variantWarning]: variant === 'warning',
-						},
-					],
+			<AriaLink
+				{...linkProps}
+				{...rootAttrs}
+				className={clsx({
+					classNames: [rootAttrs.className, { [classes.hasAffix]: hasAffix }],
 				})}
-				{...mergeProps(linkProps, hoverProps)}
-				ref={ref}
+				ref={forwardedRef}
 			>
 				{prefix && (
 					<span
@@ -95,7 +101,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
 						{suffix}
 					</span>
 				)}
-			</a>
+			</AriaLink>
 		);
 	}
 );

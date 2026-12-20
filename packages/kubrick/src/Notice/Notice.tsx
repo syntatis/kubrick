@@ -1,6 +1,5 @@
-import { useObjectRef } from '@react-aria/utils';
 import { forwardRef, ReactNode } from 'react';
-import { useButton } from 'react-aria';
+import { Button } from 'react-aria-components';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import classes from './Notice.module.scss';
@@ -72,15 +71,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(
 			onDismiss,
 			variant = DEFAULT_VARIANT,
 		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const buttonRef = useObjectRef<HTMLButtonElement>(null);
 		const { clsx, rootProps } = useProps('Notice', props);
-		const { buttonProps } = useButton(
-			{
-				onPress: () => onDismiss?.(),
-			},
-			buttonRef
-		);
 
 		return (
 			!isDismissed && (
@@ -93,7 +84,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(
 							{ 'notice-alt': variant === 'alt' },
 						],
 					})}
-					ref={ref}
+					ref={forwardedRef}
 				>
 					<div
 						className={clsx({
@@ -104,8 +95,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(
 						{children}
 					</div>
 					{isDismissable && (
-						<button
-							{...buttonProps}
+						<Button
 							aria-label={
 								typeof isDismissable === 'object' ?
 									isDismissable.label
@@ -115,7 +105,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(
 								classNames: ['notice-dismiss'],
 								prefixedNames: 'dismiss-button',
 							})}
-							type="button"
+							onPress={() => onDismiss?.()}
 						/>
 					)}
 				</div>

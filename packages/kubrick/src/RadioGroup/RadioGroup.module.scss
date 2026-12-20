@@ -12,7 +12,7 @@
 
 	&[aria-readonly="true"] {
 		:global(.kubrick-Radio-root),
-		:global(.kubrick-Radio-input) {
+		input {
 			cursor: default;
 		}
 	}

@@ -1,6 +1,5 @@
-import { useObjectRef } from '@react-aria/utils';
-import { forwardRef, ReactNode, useRef, useState } from 'react';
-import { useButton, useId } from 'react-aria';
+import { forwardRef, ReactNode, useCallback } from 'react';
+import { Button, Disclosure, DisclosurePanel } from 'react-aria-components';
 import { TabsProvider } from '../Tabs/TabsProvider';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
@@ -58,103 +57,125 @@ export const Box = forwardRef<HTMLDivElement, BoxProps>(
 			footer,
 			title,
 		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const buttonRef = useRef<HTMLButtonElement>(null);
-		const contentId = useId();
-		const [expanded, setExpanded] = useState(defaultExpanded);
-		const { clsx, componentProps, rootProps } = useProps('Box', props);
-		const { buttonProps } = useButton(
-			{
-				...componentProps,
-				onPress: () => setExpanded((prev) => !prev),
+		const { clsx, rootProps } = useProps('Box', props);
+		const rootAttrs = rootProps({
+			classNames: ['postbox', classes.root],
+		});
+		const rootRef = useCallback(
+			(node: HTMLDivElement | null) => {
+				if (typeof forwardedRef === 'function') {
+					forwardedRef(node);
+				} else if (forwardedRef) {
+					forwardedRef.current = node;
+				}
+
+				if (node) {
+					if (rootAttrs.id) {
+						node.id = rootAttrs.id;
+					} else {
+						node.removeAttribute('id');
+					}
+				}
 			},
-			buttonRef
+			[forwardedRef, rootAttrs.id]
 		);
-		const renderedTitle = typeof title === 'string' ? <h2>{title}</h2> : title;
-		let toggleLabel;
-
-		switch (typeof collapsible) {
-			case 'function':
-				toggleLabel = collapsible(expanded);
-				break;
-			case 'string':
-				toggleLabel = collapsible;
-				break;
-
-			default:
-				toggleLabel = title ? `Toggle panel: ${title}` : 'Toggle panel';
-				break;
-		}
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						'postbox',
-						classes.root,
-						{
-							[classes.collapsed]: !expanded,
-						},
-					],
-				})}
-				data-expanded={expanded || undefined}
-				ref={ref}
+			<Disclosure
+				className={({ isExpanded }) =>
+					clsx({
+						classNames: [
+							rootAttrs.className,
+							{
+								[classes.collapsed]: !isExpanded,
+							},
+						],
+					}) ?? ''
+				}
+				data-testid={rootAttrs['data-testid']}
+				defaultExpanded={defaultExpanded}
+				ref={rootRef}
+				style={rootAttrs.style}
 			>
-				{(title || collapsible) && (
-					<div
-						className={clsx({
-							classNames: [classes.header, 'postbox-header'],
-							prefixedNames: 'header',
-						})}
-					>
-						{renderedTitle && (
-							<div
+				{({ isExpanded }) => {
+					let toggleLabel;
+
+					switch (typeof collapsible) {
+						case 'function':
+							toggleLabel = collapsible(isExpanded);
+							break;
+						case 'string':
+							toggleLabel = collapsible;
+							break;
+
+						default:
+							toggleLabel = title ? `Toggle panel: ${title}` : 'Toggle panel';
+							break;
+					}
+
+					const renderedTitle =
+						typeof title === 'string' ? <h2>{title}</h2> : title;
+
+					return (
+						<>
+							{(title || collapsible) && (
+								<div
+									className={clsx({
+										classNames: [classes.header, 'postbox-header'],
+										prefixedNames: 'header',
+									})}
+								>
+									{renderedTitle && (
+										<div
+											className={clsx({
+												classNames: [classes.title],
+												prefixedNames: 'title',
+											})}
+										>
+											{renderedTitle}
+										</div>
+									)}
+									{collapsible && (
+										<Button
+											aria-label={toggleLabel}
+											className="handlediv"
+											slot="trigger"
+										>
+											{isExpanded ?
+												<span className="dashicons dashicons-arrow-down"></span>
+											:	<span className="dashicons dashicons-arrow-up"></span>}
+										</Button>
+									)}
+								</div>
+							)}
+							<DisclosurePanel
 								className={clsx({
-									classNames: [classes.title],
-									prefixedNames: 'title',
+									prefixedNames: 'panel',
 								})}
 							>
-								{renderedTitle}
-							</div>
-						)}
-						{collapsible && (
-							<button
-								{...buttonProps}
-								aria-controls={contentId}
-								aria-expanded={expanded}
-								aria-label={toggleLabel}
-								className="handlediv"
-								type="button"
-							>
-								{expanded ?
-									<span className="dashicons dashicons-arrow-down"></span>
-								:	<span className="dashicons dashicons-arrow-up"></span>}
-							</button>
-						)}
-					</div>
-				)}
-				{expanded && (
-					<div
-						className={clsx({
-							classNames: classes.content,
-							prefixedNames: 'content',
-						})}
-						id={contentId}
-					>
-						<TabsProvider context="box">{children}</TabsProvider>
-					</div>
-				)}
-				{expanded && footer && (
-					<div
-						className={clsx({
-							classNames: classes.footer,
-							prefixedNames: 'footer',
-						})}
-					>
-						{footer}
-					</div>
-				)}
-			</div>
+								<div
+									className={clsx({
+										classNames: classes.content,
+										prefixedNames: 'content',
+									})}
+								>
+									<TabsProvider context="box">{children}</TabsProvider>
+								</div>
+								{footer && (
+									<div
+										className={clsx({
+											classNames: classes.footer,
+											prefixedNames: 'footer',
+										})}
+									>
+										{footer}
+									</div>
+								)}
+							</DisclosurePanel>
+						</>
+					);
+				}}
+			</Disclosure>
 		);
 	}
 );

@@ -1,12 +1,20 @@
-import { mergeProps, useObjectRef } from '@react-aria/utils';
 import { Icon } from '@wordpress/icons';
-import { forwardRef, ReactElement } from 'react';
+import { forwardRef, ReactElement, useCallback } from 'react';
+import {
+	Button as AriaButton,
+	ButtonProps as AriaButtonProps,
+} from 'react-aria-components';
+import { GlobalProps } from '../types';
+import { useProps } from '../useProps';
+import classes from './IconButton.module.scss';
 
 interface IconButtonProps
 	extends
 		GlobalProps,
-		HoverProps,
-		Omit<AriaButtonProps, 'aria-label' | 'elementType' | 'label' | 'target'> {
+		Omit<
+			AriaButtonProps,
+			'aria-label' | 'children' | 'className' | 'id' | 'style'
+		> {
 	children: ReactElement<IconProps, typeof Icon>;
 	/**
 	 * The button label.
@@ -29,16 +37,6 @@ interface IconButtonProps
 	 */
 	variant?: 'primary' | 'secondary';
 }
-import {
-	AriaButtonProps,
-	HoverProps,
-	useButton,
-	useFocusRing,
-	useHover,
-} from 'react-aria';
-import { GlobalProps } from '../types';
-import { useProps } from '../useProps';
-import classes from './IconButton.module.scss';
 
 type IconProps = React.ComponentProps<typeof Icon>;
 
@@ -55,37 +53,40 @@ type IconProps = React.ComponentProps<typeof Icon>;
  */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 	(props, forwardedRef) => {
-		const {
-			autoFocus,
-			children,
-			label,
-			role,
-			size,
-			variant = 'primary',
-		} = props;
-		const ref = useObjectRef(forwardedRef);
-		const { buttonProps } = useButton(props, ref);
-		const { hoverProps } = useHover(props);
-		const { focusProps } = useFocusRing({ autoFocus });
-		const { rootProps } = useProps('IconButton', props);
+		const { label, role, size, variant = 'primary' } = props;
+		const { componentProps, rootProps } = useProps('IconButton', props);
+		const { children, ...buttonProps } = componentProps;
+		const { id: _rootId, ...rootAttrs } = rootProps({
+			classNames: [
+				'button',
+				`${size ? `button-${size}` : ''}`,
+				`button-${variant}`,
+				classes.root,
+			],
+		});
+		const ref = useCallback(
+			(node: HTMLButtonElement | null) => {
+				if (typeof forwardedRef === 'function') {
+					forwardedRef(node);
+				} else if (forwardedRef) {
+					forwardedRef.current = node;
+				}
+
+				if (node) {
+					if (role) {
+						node.setAttribute('role', role);
+					} else {
+						node.removeAttribute('role');
+					}
+				}
+			},
+			[forwardedRef, role]
+		);
 
 		return (
-			<button
-				{...rootProps({
-					classNames: [
-						'button',
-						`${size ? `button-${size}` : ''}`,
-						`button-${variant}`,
-						classes.root,
-					],
-				})}
-				{...mergeProps(buttonProps, hoverProps, focusProps)}
-				aria-label={label}
-				ref={ref}
-				role={role}
-			>
+			<AriaButton {...buttonProps} {...rootAttrs} aria-label={label} ref={ref}>
 				{children}
-			</button>
+			</AriaButton>
 		);
 	}
 );

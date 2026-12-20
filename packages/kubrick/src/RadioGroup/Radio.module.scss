@@ -3,12 +3,16 @@
 	gap: 6px;
 	align-items: center;
 
-	.input[type="radio"] {
+	> span:has(> input[type="radio"]) {
+		display: contents;
+	}
+
+	input[type="radio"] {
 		margin: 0;
 	}
 
 	&.disabled,
-	.input:disabled {
+	input:disabled {
 		cursor: not-allowed;
 	}
 }

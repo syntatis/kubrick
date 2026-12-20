@@ -1,5 +1,6 @@
 import { composeStory } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import Meta, { Default } from './Tabs.stories';
 import { TabsProvider } from './TabsProvider';
@@ -106,4 +107,21 @@ it('should not render link url when disabled', () => {
 	expect(shipping).toHaveAttribute('href', 'http://localhost/app?tab=shipping');
 	expect(payments).toHaveRole('link');
 	expect(payments).toHaveAttribute('href', 'http://localhost/app?tab=payments');
+});
+
+it('should switch the panel content when selecting a tab', async () => {
+	const user = userEvent.setup();
+
+	render(<Tabs />);
+
+	expect(screen.getByRole('heading', { name: 'Business' })).toBeInTheDocument();
+
+	await user.click(screen.getByRole('tab', { name: 'Shipping' }));
+
+	expect(
+		screen.getByRole('heading', { name: 'Shipping zones' })
+	).toBeInTheDocument();
+	expect(
+		screen.queryByRole('heading', { name: 'Business' })
+	).not.toBeInTheDocument();
 });

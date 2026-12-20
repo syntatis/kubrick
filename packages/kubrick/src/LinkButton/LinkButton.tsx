@@ -1,6 +1,8 @@
-import { mergeProps, useObjectRef } from '@react-aria/utils';
 import { forwardRef, ReactNode } from 'react';
-import { AriaLinkOptions, HoverProps, useHover, useLink } from 'react-aria';
+import {
+	Link as AriaLink,
+	LinkProps as AriaLinkProps,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
 import classes from './LinkButton.module.scss';
@@ -10,9 +12,11 @@ const DEFAULT_VARIANT = 'primary';
 export interface LinkButtonProps
 	extends
 		GlobalProps,
-		Omit<HoverProps, 'isDisabled'>,
 		Omit<
-			AriaLinkOptions,
+			AriaLinkProps,
+			| 'children'
+			| 'className'
+			| 'id'
 			| 'isDisabled'
 			| 'onKeyDown'
 			| 'onKeyUp'
@@ -21,6 +25,7 @@ export interface LinkButtonProps
 			| 'onPressEnd'
 			| 'onPressStart'
 			| 'onPressUp'
+			| 'style'
 		> {
 	/**
 	 * The content to display inside the link.
@@ -58,29 +63,27 @@ export interface LinkButtonProps
  */
 export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
 	(props, forwardedRef) => {
-		const { children, size, variant = DEFAULT_VARIANT } = props;
-		const ref = useObjectRef(forwardedRef);
+		const { prefix, size, suffix, variant = DEFAULT_VARIANT } = props;
 		const { clsx, componentProps, rootProps } = useProps('LinkButton', props);
-		const { linkProps } = useLink(componentProps, ref);
-		const { hoverProps } = useHover(componentProps);
-		const { prefix, suffix } = props;
+		const { children, ...linkProps } = componentProps;
+		const { id: _rootId, ...rootAttrs } = rootProps({
+			classNames: [
+				'button',
+				`${size ? `button-${size}` : ''}`,
+				`button-${variant}`,
+				classes.root,
+			],
+		});
 		const hasAffix = !!prefix || !!suffix;
 
 		return (
-			<a
-				{...rootProps({
-					classNames: [
-						'button',
-						`${size ? `button-${size}` : ''}`,
-						`button-${variant}`,
-						classes.root,
-						{
-							[classes.hasAffix]: hasAffix,
-						},
-					],
+			<AriaLink
+				{...linkProps}
+				{...rootAttrs}
+				className={clsx({
+					classNames: [rootAttrs.className, { [classes.hasAffix]: hasAffix }],
 				})}
-				{...mergeProps(linkProps, hoverProps)}
-				ref={ref}
+				ref={forwardedRef}
 			>
 				{prefix && (
 					<span
@@ -112,7 +115,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
 						{suffix}
 					</span>
 				)}
-			</a>
+			</AriaLink>
 		);
 	}
 );

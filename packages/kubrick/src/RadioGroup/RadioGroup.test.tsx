@@ -49,8 +49,7 @@ it('should have static class', () => {
 	expect(group).toHaveClass('kubrick-RadioGroup-root');
 
 	screen.getAllByRole('radio').forEach((radio) => {
-		expect(radio).toHaveClass('kubrick-Radio-input');
-		expect(radio.parentNode).toHaveClass('kubrick-Radio-root');
+		expect(radio.closest('.kubrick-Radio-root')).toBeInTheDocument();
 	});
 });
 
@@ -70,7 +69,9 @@ it('should have custom class', () => {
 	expect(group).toHaveClass('radio-group-class');
 
 	screen.getAllByRole('radio').forEach((radio) => {
-		expect(radio.parentNode).toHaveClass('radio-item-class');
+		expect(radio.closest('.kubrick-Radio-root')).toHaveClass(
+			'radio-item-class'
+		);
 	});
 });
 
@@ -90,7 +91,7 @@ it('should have inline style', () => {
 	expect(group).toHaveStyle({ margin: '15px' });
 
 	screen.getAllByRole('radio').forEach((radio) => {
-		expect(radio.parentNode).toHaveStyle({
+		expect(radio.closest('.kubrick-Radio-root')).toHaveStyle({
 			padding: '10px',
 		});
 	});

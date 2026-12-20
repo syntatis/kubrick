@@ -1,5 +1,5 @@
 import { forwardRef, HTMLAttributes } from 'react';
-import { useObjectRef, VisuallyHidden } from 'react-aria';
+import { VisuallyHidden } from 'react-aria-components';
 import src from '../../../../wordpress/wp-admin/images/spinner-2x.gif';
 import { GlobalProps } from '../types';
 import { useProps } from '../useProps';
@@ -32,12 +32,11 @@ interface SpinnerProps extends GlobalProps, HTMLAttributes<HTMLSpanElement> {
  */
 export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(
 	(props, forwardedRef) => {
-		const ref = useObjectRef(forwardedRef);
 		const { componentProps, rootProps } = useProps('Spinner', props);
 		const { role = 'status', size = DEFAULT_SIZE } = componentProps;
 
 		return (
-			<span ref={ref} role={role} {...rootProps()}>
+			<span ref={forwardedRef} role={role} {...rootProps()}>
 				<VisuallyHidden>{componentProps.label || 'Loading'}</VisuallyHidden>
 				<img aria-hidden="true" height={size} src={src} width={size} />
 			</span>

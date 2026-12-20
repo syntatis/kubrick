@@ -1,22 +1,51 @@
-import { useObjectRef } from '@react-aria/utils';
-import { forwardRef, ReactElement } from 'react';
-import { AriaRadioGroupProps, useRadioGroup } from 'react-aria';
-import { useRadioGroupState } from 'react-stately';
+import { forwardRef, ReactElement, ReactNode } from 'react';
+import {
+	RadioGroup as AriaRadioGroup,
+	RadioGroupProps as AriaRadioGroupProps,
+	FieldError,
+	Label,
+	Text,
+} from 'react-aria-components';
 import { GlobalProps } from '../types';
+import { ErrorMessage } from '../useErrorMessage';
 import { useProps } from '../useProps';
-import { Radio, RadioContext, RadioProps } from './Radio';
+import { Radio, RadioProps } from './Radio';
 import classes from './RadioGroup.module.scss';
 
-interface RadioGroupProps extends AriaRadioGroupProps, GlobalProps {
+interface RadioGroupProps
+	extends
+		GlobalProps,
+		Omit<
+			AriaRadioGroupProps,
+			| 'children'
+			| 'className'
+			| 'description'
+			| 'errorMessage'
+			| 'id'
+			| 'label'
+			| 'style'
+		> {
 	children:
 		| Array<ReactElement<RadioProps, typeof Radio>>
 		| ReactElement<RadioProps, typeof Radio>;
+	/**
+	 * A description for the group. Provides a hint such as why the group is needed.
+	 */
+	description?: ReactNode;
 	/**
 	 * Where to place the description.
 	 *
 	 * @before 'after-input'
 	 */
 	descriptionArea?: 'after-input' | 'before-input';
+	/**
+	 * The error message to display when the group is invalid.
+	 */
+	errorMessage?: ErrorMessage;
+	/**
+	 * The content to render as the label.
+	 */
+	label?: ReactNode;
 	/**
 	 * The orientation of the checkbox group.
 	 *
@@ -37,45 +66,46 @@ interface RadioGroupProps extends AriaRadioGroupProps, GlobalProps {
  */
 export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
 	(props, forwardedRef) => {
-		const { children, isRequired, label } = props;
-		const { description, descriptionArea } = props;
 		const { clsx, componentProps, rootProps } = useProps('RadioGroup', props);
-		const ref = useObjectRef(forwardedRef);
-		const state = useRadioGroupState(componentProps);
 		const {
-			descriptionProps,
-			errorMessageProps,
-			isInvalid,
-			labelProps,
-			radioGroupProps,
-			validationErrors,
-		} = useRadioGroup(componentProps, state);
+			children,
+			description,
+			descriptionArea,
+			label,
+			orientation = 'vertical',
+			...radioGroupProps
+		} = componentProps;
+		const { id: _rootId, ...rootAttrs } = rootProps({
+			classNames: [
+				classes.root,
+				{
+					[classes.descriptionBeforeInput]: descriptionArea === 'before-input',
+				},
+			],
+		});
 
 		return (
-			<div
-				{...rootProps({
-					classNames: [
-						classes.root,
-						{
-							[classes.descriptionBeforeInput]:
-								descriptionArea === 'before-input',
-						},
-					],
-				})}
+			<AriaRadioGroup
 				{...radioGroupProps}
+				{...rootAttrs}
+				className={clsx({
+					classNames: rootAttrs.className,
+				})}
 				data-description-area={descriptionArea}
-				ref={ref}
+				orientation={orientation}
+				ref={forwardedRef}
+				validationBehavior={radioGroupProps.validationBehavior ?? 'aria'}
 			>
 				{label && (
-					<span
-						{...labelProps}
+					<Label
 						className={clsx({
 							classNames: classes.label,
 							prefixedNames: 'label',
 						})}
+						elementType="span"
 					>
 						{label}
-						{isRequired ?
+						{props.isRequired ?
 							<span
 								className={clsx({
 									classNames: classes.markedRequired,
@@ -85,41 +115,38 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
 								*
 							</span>
 						:	''}
-					</span>
+					</Label>
 				)}
-				<RadioContext.Provider value={state}>
-					<div
-						className={clsx({
-							classNames: classes.items,
-							prefixedNames: 'items',
-						})}
-					>
-						{children}
-					</div>
-				</RadioContext.Provider>
-				{isInvalid && (
-					<div
-						{...errorMessageProps}
-						className={clsx({
-							classNames: classes.errorMessage,
-							prefixedNames: 'error-message',
-						})}
-					>
-						{validationErrors.join(' ')}
-					</div>
-				)}
+				<div
+					className={clsx({
+						classNames: classes.items,
+						prefixedNames: 'items',
+					})}
+				>
+					{children}
+				</div>
+				<FieldError
+					className={clsx({
+						classNames: classes.errorMessage,
+						prefixedNames: 'error-message',
+					})}
+					elementType="div"
+				>
+					{({ validationErrors }) => validationErrors.join(' ')}
+				</FieldError>
 				{description && (
-					<div
-						{...descriptionProps}
+					<Text
 						className={clsx({
 							classNames: classes.description,
 							prefixedNames: 'description',
 						})}
+						elementType="div"
+						slot="description"
 					>
 						{description}
-					</div>
+					</Text>
 				)}
-			</div>
+			</AriaRadioGroup>
 		);
 	}
 );
