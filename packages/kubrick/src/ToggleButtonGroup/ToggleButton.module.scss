@@ -1,0 +1,71 @@
+@use '../../scss/variables/colors';
+
+:global(.wp-core-ui) {
+	.root {
+		width: max-content;
+
+		.affix {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			img,
+			svg {
+				max-width: var(--kubrick-button-affix-size, 18px);
+				height: auto;
+				fill: currentcolor;
+			}
+		}
+
+		&.hasAffix {
+			display: flex;
+			gap: 4px;
+			align-items: center;
+		}
+
+		&.selected,
+		&[data-selected="true"] {
+			color: colors.$white;
+			background-color: var(--kubrick-accent-color);
+			border-color: var(--kubrick-accent-color);
+
+			&:hover {
+				color: colors.$white;
+				background-color: var(--kubrick-accent-color);
+				border-color: var(--kubrick-accent-color);
+			}
+		}
+
+		&.disabled,
+		&[data-disabled="true"] {
+			cursor: not-allowed;
+			opacity: 0.7;
+		}
+
+		&[data-focus-visible="true"] {
+			outline: 2px solid var(--kubrick-outline-color);
+			outline-offset: 1px;
+		}
+
+		&:global(.button-small) .affix {
+			img,
+			svg {
+				max-width: var(--kubrick-button-affix-size, 16px);
+			}
+		}
+
+		&:global(.button-large) .affix {
+			img,
+			svg {
+				max-width: var(--kubrick-button-affix-size, 20px);
+			}
+		}
+
+		&:global(.button-hero) .affix {
+			img,
+			svg {
+				max-width: var(--kubrick-button-affix-size, 24px);
+			}
+		}
+	}
+}
